@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards da Tabuada (Nível 1 e 2)</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-2: #27272a;
+      --border: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent: #818cf8;
+      --accent-bg: rgba(99, 102, 241, 0.16);
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+    }
+
+    body.light {
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-2: #e4e4e7;
+      --border: #d4d4d8;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --accent: #4f46e5;
+      --accent-bg: rgba(79, 70, 229, 0.12);
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .level-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .level-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .level-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 42px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .mode-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .mode-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard 3D */
+    .scene {
+      width: 100%;
+      height: 360px;
+      perspective: 1000px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .equation {
+      font-size: 3.4rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.03em;
+      margin: auto 0;
+    }
+
+    .answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .answer-eq {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .answer-res {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .tips {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .tip-box {
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      line-height: 1.45;
+    }
+
+    .tip-best {
+      background: var(--accent-bg);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+    }
+
+    .tip-fast {
+      background: var(--amber-bg);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .tip-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: block;
+      font-size: 0.8rem;
+    }
+
+    .tip-best .tip-title { color: var(--accent); }
+    .tip-fast .tip-title { color: var(--amber); }
+
+    .hint-footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions.visible {
+      display: grid;
+    }
+
+    .btn-action {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+
+    .btn-wrong {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .btn-right {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary.show {
+      display: flex;
+    }
+
+    .summary h2 {
+      font-size: 1.5rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Flashcards Tabuada</h1>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Modo Claro</button>
+    </header>
+
+    <div class="level-switch">
+      <button class="level-btn active" id="lvl1Btn" onclick="selectLevel(1)">Nível 1 (1 ao 9)</button>
+      <button class="level-btn" id="lvl2Btn" onclick="selectLevel(2)">Nível 2 (11 ao 20)</button>
+    </div>
+
+    <div class="controls">
+      <div class="tabs" id="tabsContainer"></div>
+      <div class="mode-row">
+        <span id="counterText">Cartão 1 de 81</span>
+        <button class="mode-btn" id="orderBtn" onclick="toggleOrder()">🔀 Aleatório</button>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="scene" id="cardScene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <span class="badge" id="frontBadge">Tabuada do 1</span>
+          <div class="equation" id="equationText">1 × 1</div>
+          <div class="hint-footer">Toque na carta (ou Espaço) para virar</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="answer-header">
+            <span class="answer-eq" id="backEq">1 × 1 =</span>
+            <span class="answer-res" id="backRes">1</span>
+          </div>
+          <div class="tips">
+            <div class="tip-box tip-best">
+              <span class="tip-title">🧠 Melhor jeito de calcular de cabeça</span>
+              <span id="bestTip"></span>
+            </div>
+            <div class="tip-box tip-fast">
+              <span class="tip-title">⚡ Atalho mais rápido para decorar</span>
+              <span id="fastTip"></span>
+            </div>
+          </div>
+          <div class="hint-footer">Marque abaixo se acertou ou errou</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" id="actionButtons">
+      <button class="btn-action btn-wrong" onclick="markCard(false)">✕ Errei (←)</button>
+      <button class="btn-action btn-right" onclick="markCard(true)">✓ Acertei! (→)</button>
+    </div>
+
+    <div class="summary" id="summaryBox">
+      <h2>Rodada concluída! 🎉</h2>
+      <div class="stats">
+        <span style="color: var(--green)" id="rightCount">✓ 0 acertos</span>
+        <span style="color: var(--red)" id="wrongCount">✕ 0 erros</span>
+      </div>
+      <div class="summary-btns">
+        <button class="btn-primary" id="reviewWrongBtn" onclick="startWrongReview()">Revisar apenas os que errei</button>
+        <button class="btn-secondary" onclick="resetDeck()">Recomeçar rodada completa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLevel = 1;
+    let selectedTable = 'all';
+    let isRandom = true;
+    let deck = [];
+    let wrongDeck = [];
+    let currentIndex = 0;
+    let rightTotal = 0;
+    let wrongTotal = 0;
+    let isFlipped = false;
+
+    const levelTables = {
+      1: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      2: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    };
+
+    function getTips(a, b) {
+      const res = a * b;
+      const min = Math.min(a, b);
+      const max = Math.max(a, b);
+      const key = `${min}x${max}`;
+
+      // Dicas especiais para contas marcantes do Nível 1 e Nível 2
+      const specialTips = {
+        '6x6': {
+          best: 'Faça 5 × 6 (30) + 6 = 36.',
+          fast: 'Rima clássica: "Seis vezes seis, trinta e seis!" (termina no próprio 6).'
+        },
+        '6x7': {
+          best: 'Faça 6 × 6 (36) + 6 = 42.',
+          fast: '"6 e 7, quarenta e dois" — número clássico de O Guia do Mochileiro (42).'
+        },
+        '6x8': {
+          best: 'Faça 5 × 8 (40) + 8 = 48, ou dobre 3 × 8 (24 × 2).',
+          fast: '6 × par sempre termina no próprio par: 6 × 8 termina em 8 → 48!'
+        },
+        '7x7': {
+          best: 'Quebre em (5 × 7) + (2 × 7) = 35 + 14 = 49.',
+          fast: 'Quadrado perfeito (7²): pense em 50 menos 1 = 49.'
+        },
+        '7x8': {
+          best: 'Faça 7 × 7 (49) + 7 = 56, ou (8 × 8) - 8 = 64 - 8 = 56.',
+          fast: 'Escadinha mágica: 5, 6, 7, 8 → 56 = 7 × 8!'
+        },
+        '8x8': {
+          best: 'Dobre o 8 três vezes: 8 → 16 → 32 → 64.',
+          fast: 'Quadrado perfeito (8²): 64 casas do tabuleiro de xadrez (8×8).'
+        },
+        '3x4': {
+          best: 'Dobre o 4 (8) e some mais 4 = 12.',
+          fast: 'Escadinha: 1, 2, 3, 4 → 12 = 3 × 4!'
+        },
+        '4x7': {
+          best: 'Dobre o 7 duas vezes: 7 → 14 → 28.',
+          fast: 'São 4 semanas inteiras de 7 dias = 28 dias!'
+        },
+        '4x8': {
+          best: 'Dobre o 8 duas vezes: 8 → 16 → 32.',
+          fast: 'Pense em 32 dentes ou memória de 32 GB (4 × 8).'
+        },
+        '3x7': {
+          best: 'Faça 2 × 7 (14) + 7 = 21.',
+          fast: 'São 3 semanas de 7 dias = 21 dias (ou jogo de Blackjack/21).'
+        },
+        '3x8': {
+          best: 'Faça 2 × 8 (16) + 8 = 24.',
+          fast: 'São 3 turnos de 8 horas = 24 horas do dia!'
+        },
+        '12x12': {
+          best: 'Quebre em (10 × 12) + (2 × 12) = 120 + 24 = 144.',
+          fast: '1 dúzia × 1 dúzia = 1 grosa (144 unidades)!'
+        },
+        '15x15': {
+          best: 'Faça (10 × 15) + (5 × 15) = 150 + 75 = 225.',
+          fast: 'Truque do quadrado terminado em 5: faça 1 × 2 = 2 e cole 25 no final → 225!'
+        }
+      };
+
+      if (specialTips[key]) {
+        return specialTips[key];
+      }
+
+      // Lógica específica para Nível 2 (tabuadas do 11 ao 20)
+      if (a >= 11) {
+        let best = '';
+        let fast = '';
+        const unit = a - 10;
+
+        if (a === 11) {
+          best = `Some (10 × ${b} = ${10 * b}) + ${b} = ${res}.`;
+          fast = b <= 9
+            ? `Truque do 11: é só repetir o ${b} duas vezes → ${b}${b}!`
+            : `Truque do 11: 11 × 10 = 110!`;
+        } else if (a === 20) {
+          best = `Dobre o ${b} (${2 * b}) e coloque um 0 no final → ${res}.`;
+          fast = `Pense em notas de R$ 20: ${b} notas de 20 dão R$ ${res}!`;
+        } else if (a === 19) {
+          best = `Faça 20 × ${b} (${20 * b}) e tire ${b} uma vez → ${20 * b} - ${b} = ${res}.`;
+          fast = `Arredonde para 20 (${20 * b}) e volte ${b} passos → ${res}.`;
+        } else if (a === 15) {
+          best = `Pegue 10 × ${b} (${10 * b}) e some a metade disso (${5 * b}) → ${res}.`;
+          fast = b % 2 === 0
+            ? `15 × par (${b}): tire a metade de ${b} (${b / 2}), some com ${b} (${b + b / 2}) e ponha 0 → ${res}!`
+            : `15 × ímpar sempre termina em 5 → ${res}.`;
+        } else if (a === 12) {
+          best = `Quebre em (10 × ${b} = ${10 * b}) + (2 × ${b} = ${2 * b}) = ${res}.`;
+          fast = `Pense em dúzias: ${b} dúzia(s) = ${res} unidades.`;
+        } else {
+          best = `Separe o ${a} em 10 + ${unit}: (10 × ${b} = ${10 * b}) + (${unit} × ${b} = ${unit * b}) = ${res}.`;
+          if (b === 10) {
+            fast = `Qualquer número vezes 10 ganha um zero no final → ${a}0!`;
+          } else if (b === 5) {
+            fast = `Multiplique ${a} por 10 (${a * 10}) e corte na metade → ${res}.`;
+          } else if (b === 2) {
+            fast = `Dobre o ${a} direto na cabeça (${a} + ${a}) → ${res}.`;
+          } else {
+            fast = `Guarde a âncora 10 × ${b} = ${10 * b} e some ${unit} × ${b} (${unit * b}) → ${res}.`;
+          }
+        }
+        return { best, fast };
+      }
+
+      // Lógica para Nível 1 (tabuadas do 1 ao 9)
+      let best = '';
+      let fast = '';
+
+      if (min === 1) {
+        best = `Todo número vezes 1 não muda: continua ${max}.`;
+      } else if (min === 2) {
+        best = `Some ${max} + ${max} (o dobro exato de ${max}).`;
+      } else if (min === 3) {
+        best = `Dobre ${max} (${max * 2}) e some mais ${max} → ${max * 2} + ${max} = ${res}.`;
+      } else if (min === 4) {
+        best = `Dobre ${max} duas vezes seguidas: ${max} → ${max * 2} → ${res}.`;
+      } else if (min === 5) {
+        best = `Coloque um 0 no ${max} (${max * 10}) e pegue a metade = ${res}.`;
+      } else if (min === 6) {
+        best = `Faça 5 × ${max} (${5 * max}) e some mais ${max} = ${res}.`;
+      } else if (min === 7) {
+        best = `Separe em 5× e 2×: (5 × ${max} = ${5 * max}) + (2 × ${max} = ${2 * max}) = ${res}.`;
+      } else if (min === 8) {
+        best = `Faça 10 × ${max} (${10 * max}) e tire 2 × ${max} (${2 * max}) = ${res}.`;
+      } else if (min === 9) {
+        best = `Faça 10 × ${max} (${10 * max}) e tire ${max} uma vez → ${10 * max} - ${max} = ${res}.`;
+      }
+
+      if (a === b) {
+        fast = `Quadrado perfeito (${a} × ${a}): decore como âncora fixa → ${res}.`;
+      } else if (min === 9) {
+        const dezena = max - 1;
+        const unidade = 9 - dezena;
+        fast = `Truque do 9: a dezena é ${max} - 1 = ${dezena}, e ${dezena} + ${unidade} = 9 → ${res}!`;
+      } else if (min === 5) {
+        fast = max % 2 === 0
+          ? `5 × par sempre termina em 0 (metade de ${max} é ${max / 2} → ${res}).`
+          : `5 × ímpar sempre termina em 5 → ${res}.`;
+      } else if (min === 6 && max % 2 === 0) {
+        fast = `6 × par (${max}) sempre termina no próprio ${max} → ${res}!`;
+      } else if (min === 2) {
+        fast = `É só dobrar o ${max} direto na cabeça → ${res}.`;
+      } else if (a > b) {
+        fast = `Vire a conta ao contrário (${b} × ${a}) para puxar da memória → ${res}.`;
+      } else {
+        fast = `Lembre do vizinho mais fácil: (${min - 1} × ${max} = ${(min - 1) * max}) + ${max} = ${res}.`;
+      }
+
+      return { best, fast };
+    }
+
+    function selectLevel(lvl) {
+      currentLevel = lvl;
+      selectedTable = 'all';
+      document.getElementById('lvl1Btn').classList.toggle('active', lvl === 1);
+      document.getElementById('lvl2Btn').classList.toggle('active', lvl === 2);
+      buildTabs();
+      resetDeck();
+    }
+
+    function buildTabs() {
+      const container = document.getElementById('tabsContainer');
+      const items = ['all', ...levelTables[currentLevel]];
+      container.innerHTML = items.map(item => {
+        const label = item === 'all' ? 'Todas' : `${item}×`;
+        const activeClass = selectedTable === item ? 'active' : '';
+        return `<button class="tab-btn ${activeClass}" onclick="selectTable('${item}')">${label}</button>`;
+      }).join('');
+    }
+
+    function selectTable(val) {
+      selectedTable = val === 'all' ? 'all' : Number(val);
+      buildTabs();
+      resetDeck();
+    }
+
+    function toggleOrder() {
+      isRandom = !isRandom;
+      document.getElementById('orderBtn').textContent = isRandom ? '🔀 Aleatório' : '🔢 Sequencial';
+      resetDeck();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      document.getElementById('themeBtn').textContent = isLight ? '🌙 Modo Escuro' : '☀️ Modo Claro';
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function updateActionVisibility() {
+      const actions = document.getElementById('actionButtons');
+      if (isFlipped) {
+        actions.classList.add('visible');
+      } else {
+        actions.classList.remove('visible');
+      }
+    }
+
+    function resetDeck(customList = null) {
+      if (customList) {
+        deck = [...customList];
+      } else {
+        deck = [];
+        const tables = selectedTable === 'all' ? levelTables[currentLevel] : [selectedTable];
+        const maxMultiplier = currentLevel === 1 ? 9 : 10;
+        for 
