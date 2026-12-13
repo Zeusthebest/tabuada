@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>Flashcards Tabuada</title>
+<style>
+:root{--bg:#09090b;--surface:#18181b;--surface2:#27272a;--border:#52525b;--text:#fafafa;--muted:#a1a1aa;--accent:#6366d1;--accentbg:rgba(99,102,241,.16);--green:#34d399;--greenbg:rgba(16,185,129,.15);--red:#f87171;--redbg:rgba(239,68,68,.15);--amber:#fbbf24;--amberbg:rgba(245,158,11,.15)}
+body.light{--bg:#f4f4f5;--surface:#fff;--surface2:#e4e4e7;--border:#d4d4d8;--text:#18181b;--muted:#52525b;--accent:#4f46e5;--accentbg:rgba(79,70,229,.12);--green:#059669;--greenbg:rgba(5,150,105,.12);--red:#dc2626;--redbg:rgba(220,38,38,.12);--amber:#d97706;--amberbg:rgba(217,119,6,.12)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:var(--bg);color:var(--text);display:flex;justify-content:center;padding:24px 16px;transition:.2s}
+.container{width:100%;max-width:480px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:1.3rem;letter-spacing:-.5px}
+button{cursor:pointer;color:inherit}
+.theme,.mode{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:9px 13px;font-size:.88rem;white-space:nowrap}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--surface);border:1px solid var(--border);padding:7px;border-radius:18px}
+.level{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:14px 5px;font-weight:750;font-size:.9rem}
+.level.active{background:var(--accent);color:white}
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px}
+.tab{flex:1 0 42px;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:9px;padding:8px 5px;font-weight:650}
+.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.9rem}
+.mode{border-radius:11px;background:var(--surface2);color:var(--text);font-weight:700}
+.progress{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.scene{height: min( min(96vw, 480px), 520px);min-height:350px;perspective:1100px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.card{height:100%;width:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 30px #0002}
+.back{transform:rotateY(180deg)}
+.badge{align-self:flex-start;border-radius:99px;background:var(--accentbg);color:#9299ff;padding:7px 14px;font-size:.85rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.equation{font-size:clamp(3rem,12vw,4.4rem);font-weight:850;text-align:center;letter-spacing:-2px;margin:auto 0}
+.hint{text-align:center;color:var(--muted);font-size:.88rem}
+.answer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:13px;gap:10px}
+.answer-eq{font-size:1.2rem;color:var(--muted);font-weight:700}
+.answer{font-size:2.3rem;color:var(--green);font-weight:850}
+.tips{display:flex;flex-direction:column;gap:12px;margin:auto 0}
+.tip{padding:13px;border-radius:13px;font-size:.88rem;line-height:1.45}
+.tip.best{background:var(--accentbg);border:1px solid #818cf844}
+.tip.fast{background:var(--amberbg);border:1px solid #fbbf2444}
+.tip strong{display:block;margin-bottom:4px;font-size:.8rem}
+.tip.best strong{color:var(--accent)}.tip.fast strong{color:var(--amber)}
+.actions{display:none;grid-template-columns:1fr 1fr;gap:12px}
+.actions.show{display:grid}
+.action{padding:15px 8px;border-radius:14px;border:1px solid;font-size:1rem;font-weight:800}
+.wrong{background:var(--redbg);color:var(--red);border-color:#f8717144}
+.right{background:var(--greenbg);color:var(--green);border-color:#34d39944}
+.summary{display:none;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:26px 20px;text-align:center;gap:17px;flex-direction:column}
+.summary.show{display:flex}.summary h2{font-size:1.5rem}
+.stats{display:flex;justify-content:center;gap:22px;font-weight:800}
+.summary-buttons{display:flex;flex-direction:column;gap:10px}
+.primary,.secondary{padding:14px;border:0;border-radius:12px;font-weight:750;font-size:.95rem}
+.primary{background:var(--accent);color:white}.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+@media(max-width:380px){body{padding:16px 12px}.scene{min-height:330px}.face{padding:20px}.equation{font-size:3rem}.theme{padding:8px;font-size:.78rem}h1{font-size:1.12rem}}
+</style>
+</head>
+<body>
+<main class="container">
+<header><h1>⚡ Flashcards Tabuada</h1><button class="theme" id="themeBtn">☀️ Modo Claro</button></header>
+<div class="levels">
+<button class="level active" id="lvl1">Nível 1 (1 ao 9)</button>
+<button class="level" id="lvl2">Nível 2 (11 ao 20)</button>
+</div>
+<section class="controls">
+<div class="tabs" id="tabs"></div>
+<div class="mode-row"><span id="counter">Cartão 1 de 81</span><button class="mode" id="orderBtn">🔀 Aleatório</button></div>
+<div class="progress"><div class="fill" id="progressFill"></div></div>
+</section>
+<section class="scene" id="scene" role="button" tabindex="0" aria-label="Virar cartão">
+<div class="card" id="card">
+<div class="face front">
+<span class="badge" id="badge">Tabuada do 1</span>
+<div class="equation" id="equation">1 × 1</div>
+<div class="hint">Toque na carta (ou Espaço) para virar</div>
+</div>
+<div class="face back">
+<div class="answer-head"><span class="answer-eq" id="answerEq">1 × 1 =</span><span class="answer" id="answer">1</span></div>
+<div class="tips">
+<div class="tip best"><strong>🧠 Melhor jeito de calcular de cabeça</strong><span id="bestTip"></span></div>
+<div class="tip fast"><strong>⚡ Atalho mais rápido para decorar</strong><span id="fastTip"></span></div>
+</div>
+<div class="hint">Marque abaixo se acertou ou errou</div>
+</div>
+</div>
+</section>
+<div class="actions" id="actions">
+<button class="action wrong" id="wrongBtn">✕ Errei (←)</button>
+<button class="action right" id="rightBtn">✓ Acertei! (→)</button>
+</div>
+<section class="summary" id="summary">
+<h2>Rodada concluída! 🎉</h2>
+<div class="stats"><span style="color:var(--green)" id="rightCount">✓ 0 acertos</span><span style="color:var(--red)" id="wrongCount">✕ 0 erros</span></div>
+<div class="summary-buttons"><button class="primary" id="reviewBtn">Revisar apenas os que errei</button><button class="secondary" id="restartBtn">Recomeçar rodada completa</button></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let level=1,table="all",random=true,deck=[],wrongDeck=[],index=0,correct=0,incorrect=0,flipped=false,reviewing=false;
+const tables={1:[1,2,3,4,5,6,7,8,9],2:[11,12,13,14,15,16,17,18,19,20]};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeTips(a,b){
+ const r=a*b,min=Math.min(a,b),max=Math.max(a,b);let best,fast;
+ if(a===11){best=`Separe em 10 × ${b} (${10*b}) + ${b} = ${r}.`;fast=b<10?`Repita o algarismo: ${b}${b}.`:`11 × 10 = 110.`}
+ else if(a===20){best=`Dobre ${b} e multiplique por 10: ${2*b} × 10 = ${r}.`;fast=`20 é o dobro de 10: ${b} × 20 = ${b*2}0.`}
+ else if(a===19){best=`Faça 20 × ${b} (${20*b}) e tire ${b}: ${r}.`;fast=`Use a tabuada do 20 e subtraia uma vez ${b}.`}
+ else if(a===15){best=`Faça 10 × ${b} + 5 × ${b}: ${10*b} + ${5*b} = ${r}.`;fast=`15 é 10 + 5: some ${10*b} com ${5*b}.`}
+ else if(a>=11){best=`Separe ${a} em 10 + ${a-10}: ${10*b} + ${(a-10)*b} = ${r}.`;fast=`Use 10 × ${b} = ${10*b} e acrescente ${(a-10)*b}.`}
+ else if(min===1){best=`Multiplicar por 1 não muda o número: ${r}.`;fast=`O resultado é o próprio ${max}.`}
+ else if(min===2){best=`Dobre ${max}: ${max} + ${max} = ${r}.`;fast=`É só calcular o dobro de ${max}.`}
+ else if(min===3){best=`Faça 2 × ${max} (${2*max}) e some ${max}: ${r}.`;fast=`Dobro mais uma vez o número: ${2*max} + ${max}.`}
+ else if(min===4){best=`Dobre ${max} duas vezes: ${max} → ${2*max} → ${r}.`;fast=`Pense em duas dobradas seguidas.`}
+ else if(min===5){best=`Faça ${max} × 10 (${max*10}) e pegue a metade: ${r}.`;fast=`A tabuada do 5 termina em 0 ou 5.`}
+ else if(min===6){best=`Faça 5 × ${max} (${5*max}) + ${max} = ${r}.`;fast=`Use a tabuada do 5 e acrescente mais ${max}.`}
+ else if(min===7){best=`Faça 5 × ${max} + 2 × ${max}: ${5*max} + ${2*max} = ${r}.`;fast=`Separe o 7 em 5 + 2.`}
+ else if(min===8){best=`Faça 10 × ${max} (${10*max}) - 2 × ${max} (${2*max}) = ${r}.`;fast=`É a tabuada do 10 menos o dobro.`}
+ else{best=`Faça 10 × ${max} (${10*max}) - ${max} = ${r}.`;fast=`Use a tabuada do 10 e tire ${max}.`}
+ if(a===b)fast=`Quadrado perfeito: ${a} × ${a} = ${r}.`;
+ return{best,fast};
+}
+function buildTabs(){
+ $("tabs").innerHTML="";
+ const list=["all",...tables[level]];
+ list.forEach(t=>{const b=document.createElement("button");b.className="tab"+(table===t?" active":"");b.textContent=t==="all"?"Todas":t+"×";b.addEventListener("click",()=>{table=t;buildTabs();reset()});$("tabs").appendChild(b)});
+}
+function makeDeck(){
+ const list=[],selected=table==="all"?tables[level]:[table],max=level===1?9:10;
+ selected.forEach(a=>{for(let b=1;b<=max;b++)list.push({a,b})});
+ return random?shuffle(list):list;
+}
+function reset(custom=null){
+ deck=custom?[...custom]:makeDeck();wrongDeck=[];index=0;correct=0;incorrect=0;reviewing=!!custom;
+ $("summary").classList.remove("show");$("scene").style.display="";$("actions").classList.remove("show");
+ showCard();
+}
+function showCard(){
+ flipped=false;$("card").classList.remove("flipped");$("actions").classList.remove("show");
+ if(index>=deck.length){finish();return}
+ const {a,b}=deck[index],r=a*b,t=makeTips(a,b);
+ $("badge").textContent="Tabuada do "+a;$("equation").textContent=`${a} × ${b}`;
+ $("answerEq").textContent=`${a} × ${b} =`;$("answer").textContent=r;
+ $("bestTip").textContent=t.best;$("fastTip").textContent=t.fast;
+ $("counter").textContent=`Cartão ${index+1} de ${deck.length}`;
+ $("progressFill").style.width=`${index/deck.length*100}%`;
+}
+function flip(){if(index>=deck.length||$("summary").classList.contains("show"))return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);$("actions").classList.toggle("show",flipped)}
+function mark(ok){
+ if(!flipped||index>=deck.length)return;
+ if(ok)correct++;else{incorrect++;wrongDeck.push(deck[index])}
+ index++;showCard();
+}
+function finish(){
+ $("scene").style.display="none";$("actions").classList.remove("show");$("summary").classList.add("show");
+ $("rightCount").textContent=`✓ ${correct} acertos`;$("wrongCount").textContent=`✕ ${incorrect} erros`;
+ $("reviewBtn").disabled=wrongDeck.length===0;
+ $("reviewBtn").style.opacity=wrongDeck.length===0?".45":"1";
+ $("progressFill").style.width="100%";
+ $("counter").textContent="Rodada concluída";
+}
+function setLevel(n){level=n;table="all";$("lvl1").classList.toggle("active",n===1);$("lvl2").classList.toggle("active",n===2);buildTabs();reset()}
+$("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");$("themeBtn").textContent=document.body.classList.contains("light")?"🌙 Modo Escuro":"☀️ Modo Claro"});
+$("lvl1").addEventListener("click",()=>setLevel(1));$("lvl2").addEventListener("click",()=>setLevel(2));
+$("orderBtn").addEventListener("click",()=>{random=!random;$("orderBtn").textContent=random?"🔀 Aleatório":"🔢 Sequencial";reset()});
+$("scene").addEventListener("click",flip);$("scene").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("wrongBtn").addEventListener("click",()=>mark(false));$("rightBtn").addEventListener("click",()=>mark(true));
+$("reviewBtn").addEventListener("click",()=>{if(wrongDeck.length)reset(wrongDeck)});
+$("restartBtn").addEventListener("click",()=>reset());
+document.addEventListener("keydown",e=>{
+ if(e.key===" "){if(document.activeElement===$("scene"))return;e.preventDefault();flip()}
+ if(e.key==="ArrowLeft")mark(false);
+ if(e.key==="ArrowRight")mark(true);
+});
+buildTabs();reset();
+</script>
+</body>
+</html>
